@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Diagnosis Report</title>
+  <!-- Include a modern font from Google Fonts -->
+  <link href="https://fonts.googleapis.com/css?family=Roboto:400,500,700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Roboto', sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: #f9f9f9;
+      color: #333;
+    }
+    .container {
+      max-width: 800px;
+      margin: 30px auto;
+      background: #fff;
+      padding: 30px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      border-radius: 8px;
+    }
+    h1 {
+      font-size: 2.5em;
+      margin-bottom: 20px;
+      color: #2C3E50;
+      border-bottom: 3px solid #3498DB;
+      padding-bottom: 10px;
+    }
+    .section {
+      margin-bottom: 20px;
+    }
+    .section .label {
+      font-weight: 500;
+      color: #555;
+      margin-bottom: 5px;
+    }
+    .section p {
+      margin: 0;
+      font-size: 1.1em;
+    }
+    .footer {
+      text-align: center;
+      padding-top: 20px;
+      border-top: 1px solid #eee;
+      color: #999;
+      font-size: 0.9em;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Diagnosis Report</h1>
+    
+    <div class="section">
+      <p class="label">Pet Name:</p>
+      <p>{{ record.pet_name }}</p>
+    </div>
+    
+    <div class="section">
+      <p class="label">Animal Type:</p>
+      <p>{{ record.animal_type }}</p>
+    </div>
+    
+    <div class="section">
+      <p class="label">Predicted Disease:</p>
+      <p>{{ record.prediction }}</p>
+    </div>
+    
+    <div class="section">
+      <p class="label">Symptoms:</p>
+      <p>{{ record.symptoms | join(', ') }}</p>
+    </div>
+    
+    <div class="section">
+      <p class="label">Timestamp:</p>
+      <p>{{ record.timestamp.strftime('%Y-%m-%d %H:%M') }}</p>
+    </div>
+    
+    <div class="footer">
+      <p>PetPulse &copy; {{ current_year }}</p>
+    </div>
+  </div>
+</body>
+</html>

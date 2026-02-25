@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PetPulse - About</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+<!-- Navigation -->
+<nav class="bg-blue-50 shadow-lg mt-2">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between h-20 items-center">
+        
+        <!-- Logo -->
+        <div class="flex items-center">
+          <div class="flex-shrink-0 flex items-center">
+            <img src="{{ url_for('static', filename='images/petpulse_logo.png') }}"
+                 alt="PetPulse Logo"
+                 class="h-16 w-auto mr-3">
+            <span class="text-2xl font-bold text-blue-600">PetPulse</span>
+          </div>
+  
+          <!-- Navigation Links -->
+          <div class="ml-10 flex items-center space-x-8">
+            <a href="{{ url_for('home') }}"
+               class="px-3 py-2 font-medium transition duration-150 
+               {% if request.path == url_for('home') %}
+                 text-blue-600 border-b-2 border-blue-600
+               {% else %}
+                 text-gray-600 hover:text-blue-600 hover:border-b-2 hover:border-blue-600
+               {% endif %}">
+              Home
+            </a>
+  
+            <a href="{{ url_for('about') }}"
+               class="px-3 py-2 font-medium transition duration-150 
+               {% if request.path == url_for('about') %}
+                 text-blue-600 border-b-2 border-blue-600
+               {% else %}
+                 text-gray-600 hover:text-blue-600 hover:border-b-2 hover:border-blue-600
+               {% endif %}">
+              About Us
+            </a>
+            <a href="{% if session.user %}{{ url_for('symptom_checker') }}{% else %}#{% endif %}" 
+                id="diagnosticLink"
+                class="px-3 py-2 font-medium transition duration-150 
+                {% if request.path == url_for('symptom_checker') %}
+                text-blue-600 border-b-2 border-blue-600
+                {% else %}
+                text-gray-600 hover:text-blue-600 hover:border-b-2 hover:border-blue-600
+                {% endif %}">
+                Pet Diagnostic Assistant
+            </a>
+  
+            <a href="{% if session.user %}{{ url_for('profile') }}{% else %}#{% endif %}" 
+                id="profileLink"
+                class="px-3 py-2 font-medium transition duration-150 
+                {% if request.path == url_for('profile') %}
+                text-blue-600 border-b-2 border-blue-600
+                {% else %}
+                text-gray-600 hover:text-blue-600 hover:border-b-2 hover:border-blue-600
+                {% endif %}">
+                Profile
+            </a>
+          </div>
+        </div>
+  
+        <!-- Right Side (Auth) -->
+        <div class="flex items-center space-x-3">
+          {% if session.user %}
+            <span class="text-gray-800 font-medium">👋 Welcome, {{ session.user.name }}</span>
+            <a href="{{ url_for('logout') }}" class="ml-4 px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition">
+              Logout
+            </a>
+          {% else %}
+            <button onclick="openPopup('signinPopup')" class="px-5 py-2.5 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 focus:ring-4 focus:ring-blue-300 transition shadow-sm">
+              Sign In
+            </button>
+            <button onclick="openPopup('registerPopup')" class="px-5 py-2.5 bg-white text-blue-600 font-medium rounded-lg border border-blue-600 hover:bg-blue-50 focus:ring-4 focus:ring-blue-300 transition shadow-sm">
+              Register
+            </button>
+          {% endif %}
+        </div>
+  
+      </div>
+    </div>
+  </nav>
+  
+      
+    
+
+    <!-- About Section -->
+    <div class="py-12 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="lg:text-center mb-12">
+                <h2 class="text-base text-blue-600 font-semibold tracking-wide uppercase">About Us</h2>
+                <p class="mt-2 text-3xl leading-8 font-extrabold tracking-tight text-gray-900 sm:text-4xl">
+                    Our Mission
+                </p>
+                <p class="mt-4 max-w-2xl text-xl text-gray-500 lg:mx-auto">
+                    Empowering pet owners with health information and guidance — so you can make confident, informed decisions about your furry friend's well-being.
+                </p>
+            </div>
+
+            <div class="mt-10">
+                <div class="lg:flex lg:items-center lg:space-x-8">
+                    <div class="lg:w-1/2">
+                        <img class="rounded-lg shadow-xl w-full object-cover"
+                             src="{{ url_for('static', filename='images/about_page.jpg') }}"
+                             alt="About Pet Health Assistant">
+                    </div>
+                    <div class="mt-8 lg:mt-0 lg:w-1/2">
+                        <h3 class="text-2xl font-bold text-gray-900 text-center">Who We Are</h3>
+                        <p class="mt-3 text-lg text-gray-500">
+                            Pet Health Assistant is an intelligent web-based platform designed to assist pet owners in identifying potential health issues based on observed symptoms. 
+
+                            The tool aims to offer pet owners early guidance on possible conditions and the urgency of seeking veterinary care. While not a substitute for professional diagnosis, Pet Health Assistant bridges the gap between initial concern and expert consultation by providing accessible, informative feedback tailored to the users input.
+                        </p>
+                        <p class="mt-3 text-lg text-gray-500">
+                            The symptom checker tool is designed to help you understand your pets symptoms and provide guidance on potential next steps. While the tool provides information to help you make better health decisions for your pet, we always recommend consulting with a healthcare professional for proper diagnosis and treatment.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="mt-16">
+                    <h3 class="text-2xl font-bold text-gray-900 text-center">What We Offer</h3>
+                    <div class="mt-8 grid grid-cols-1 gap-8 md:grid-cols-2">
+                        <div class="bg-blue-50 p-6 rounded-lg shadow">
+                            <h4 class="text-xl font-semibold text-gray-900">Symptom Assessment</h4>
+                            <p class="mt-2 text-gray-600">
+                                Easily input your pets symptoms to explore possible health conditions and understand what they might be going through.
+                            </p>
+                        </div>
+                        <div class="bg-blue-50 p-6 rounded-lg shadow">
+                            <h4 class="text-xl font-semibold text-gray-900">Pet Health Information</h4>
+                            <p class="mt-2 text-gray-600">
+                                Get access to easy-to-understand information about common pet illnesses, symptoms, and care practices.
+                            </p>
+                        </div>
+                        <div class="bg-blue-50 p-6 rounded-lg shadow">
+                            <h4 class="text-xl font-semibold text-gray-900">Care Guidance</h4>
+                            <p class="mt-2 text-gray-600">
+                                Find out whether your pets condition might need a vet visit, home care, or simple monitoring — based on symptom severity.
+                            </p>
+                        </div>
+                        <div class="bg-blue-50 p-6 rounded-lg shadow">
+                            <h4 class="text-xl font-semibold text-gray-900">Helpful Resources</h4>
+                            <p class="mt-2 text-gray-600">
+                                Discover additional tools and references that support your journey in keeping your pet healthy and happy.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-16 bg-gray-100 p-8 rounded-lg">
+                    <h3 class="text-2xl font-bold text-gray-900 text-center">Important Disclaimer</h3>
+                    <p class="mt-4 text-lg text-gray-700 text-center">
+                        PetPulse is not a substitute for professional medical advice, diagnosis, or treatment. Always seek the advice of your physician or other qualified health provider with any questions you may have regarding a medical condition for your pet.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800">
+        <div class="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
+            <div class="text-center text-white">
+                <p>&copy; 2025 PetPulse. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    {% include '_auth_popups.html' %}
+    <script> 
+        // Convert the string value into a boolean
+        var loggedIn = ("{{ 'true' if session.get('user') else 'false' }}" === "true");
+    </script>
+      <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+      <div id="loginPrompt" class="fixed top-6 left-1/2 transform -translate-x-1/2 bg-red-100 text-red-700 px-4 py-2 rounded-md shadow-lg text-sm hidden z-50">
+        ❗ Please log in to view your profile.
+      </div>
+      
+
+</body>
+</html>

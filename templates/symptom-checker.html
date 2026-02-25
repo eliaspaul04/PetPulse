@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PetPulse - Pet Diagnostic Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+
+</head>
+<body class="bg-gray-50 min-h-screen">
+<!-- Navigation -->
+<nav class="bg-blue-50 shadow-lg mt-2">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex justify-between h-20 items-center">
+      
+      <!-- Logo -->
+      <div class="flex items-center">
+        <div class="flex-shrink-0 flex items-center">
+          <img src="{{ url_for('static', filename='images/petpulse_logo.png') }}"
+               alt="PetPulse Logo"
+               class="h-16 w-auto mr-3">
+          <span class="text-2xl font-bold text-blue-600">PetPulse</span>
+        </div>
+
+        <!-- Navigation Links -->
+        <div class="ml-10 flex items-center space-x-8">
+          <a href="{{ url_for('home') }}"
+             class="px-3 py-2 font-medium transition duration-150 
+             {% if request.path == url_for('home') %}
+               text-blue-600 border-b-2 border-blue-600
+             {% else %}
+               text-gray-600 hover:text-blue-600 hover:border-b-2 hover:border-blue-600
+             {% endif %}">
+            Home
+          </a>
+
+          <a href="{{ url_for('about') }}"
+             class="px-3 py-2 font-medium transition duration-150 
+             {% if request.path == url_for('about') %}
+               text-blue-600 border-b-2 border-blue-600
+             {% else %}
+               text-gray-600 hover:text-blue-600 hover:border-b-2 hover:border-blue-600
+             {% endif %}">
+            About Us
+          </a>
+
+          <a href="{% if session.user %}{{ url_for('symptom_checker') }}{% else %}#{% endif %}" 
+              id="diagnosticLink"
+              class="px-3 py-2 font-medium transition duration-150 
+              {% if request.path == url_for('symptom_checker') %}
+                text-blue-600 border-b-2 border-blue-600
+              {% else %}
+                text-gray-600 hover:text-blue-600 hover:border-b-2 hover:border-blue-600
+              {% endif %}">
+            Pet Diagnostic Assistant
+          </a>
+
+          <a href="{% if session.user %}{{ url_for('profile') }}{% else %}#{% endif %}" 
+            id="profileLink"
+            class="px-3 py-2 font-medium transition duration-150 
+            {% if request.path == url_for('profile') %}
+              text-blue-600 border-b-2 border-blue-600
+            {% else %}
+              text-gray-600 hover:text-blue-600 hover:border-b-2 hover:border-blue-600
+            {% endif %}">
+          Profile
+        </a>
+        </div>
+      </div>
+
+      <!-- Right Side (Auth) -->
+      <div class="flex items-center space-x-3">
+        {% if session.user %}
+          <span class="text-gray-800 font-medium">👋 Welcome, {{ session.user.name }}</span>
+          <a href="{{ url_for('logout') }}" class="ml-4 px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition">
+            Logout
+          </a>
+        {% else %}
+          <button onclick="openPopup('signinPopup')" class="px-5 py-2.5 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 focus:ring-4 focus:ring-blue-300 transition shadow-sm">
+            Sign In
+          </button>
+          <button onclick="openPopup('registerPopup')" class="px-5 py-2.5 bg-white text-blue-600 font-medium rounded-lg border border-blue-600 hover:bg-blue-50 focus:ring-4 focus:ring-blue-300 transition shadow-sm">
+            Register
+          </button>
+        {% endif %}
+      </div>
+
+    </div>
+  </div>
+</nav>
+
+
+    <!-- Symptom Checker Header -->
+    <div class="bg-white shadow">
+        <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+            <h1 class="text-3xl font-bold text-gray-900">Pet Diagnostic Assistant</h1>
+            <p class="mt-2 text-gray-600">
+                Check your pets symptoms and get guidance on potential conditions and next steps.
+            </p>
+        </div>
+    </div>
+
+    <div class="py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="bg-white shadow overflow-hidden sm:rounded-lg">
+            <div class="px-4 py-5 sm:p-6">
+              <div class="mb-8">
+                <h2 class="text-xl font-medium text-gray-900">Select your pets symptoms</h2>
+                <p class="mt-1 text-sm text-gray-500">
+                  Choose the symptoms your pet is experiencing to get started.
+                </p>
+              </div>
+      
+              <!-- Symptom Form Starts -->
+              <form id="symptomForm" method="POST" action="{{ url_for('symptom_checker') }}">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                  <!-- Pet Name -->
+                  <div>
+                    <label class="block text-sm font-medium text-gray-700">Pet Name</label>
+                    <input type="text" name="Pet_Name" required
+                          class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+                  </div>
+      
+                  <!-- Animal Type -->
+                  <div>
+                    <label class="block text-sm font-medium text-gray-700">Animal Type</label>
+                    <select name="Animal_Type" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm">
+                      {% for animal in ['Cat', 'Cow', 'Dog', 'Goat', 'Horse', 'Pig', 'Rabbit', 'Sheep'] %}
+                      <option value="{{ animal }}">{{ animal }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+      
+                  <!-- Breed -->
+                  <div>
+                    <label class="block text-sm font-medium text-gray-700">Breed</label>
+                    <select name="Breed" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm">
+                      {% for breed in breeds %}
+                      <option value="{{ breed }}">{{ breed }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+      
+                  <!-- Age -->
+                  <div>
+                    <label class="block text-sm font-medium text-gray-700">Age</label>
+                    <select name="Age" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm">
+                      {% for age in [1,2,3,4,5,6,7,8,9,10,11,12] %}
+                      <option value="{{ age }}">{{ age }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+      
+                  <!-- Gender -->
+                  <div>
+                    <label class="block text-sm font-medium text-gray-700">Gender</label>
+                    <select name="Gender" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm">
+                      {% for gender in ['Male', 'Female'] %}
+                      <option value="{{ gender }}">{{ gender }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+      
+                  <!-- Duration Days -->
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium text-gray-700">Duration of Symptoms (Days)</label>
+                        <select name="Duration_Days" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm">
+                        {% for day in range(1, 15) %}
+                        <option value="{{ day }}">{{ day }} day{% if day > 1 %}s{% endif %}</option>
+                        {% endfor %}
+                        </select>
+                    </div>
+  
+      
+                  <!-- Symptom_1 to Symptom_4 -->
+                  {% for i in range(1, 5) %}
+                  <div>
+                    <label class="block text-sm font-medium text-gray-700">Symptom {{ i }}</label>
+                    <select name="Symptom_{{ i }}" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm">
+                      {% for symptom in ['No Symptom', 'Appetite Loss', 'Coughing', 'Decreased Milk Yield', 'Dehydration', 'Diarrhea', 'Eye Discharge', 'Fever', 'Labored Breathing', 'Lameness', 'Lethargy', 'Loss of Appetite', 'Nasal Discharge', 'Reduced Appetite', 'Reduced Milk Production', 'Reduced Mobility', 'Skin Lesions', 'Sneezing', 'Swelling', 'Swollen Joints', 'Swollen Legs', 'Vomiting', 'Weight Loss'] %}
+                      <option value="{{ symptom }}">{{ symptom }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                  {% endfor %}
+      
+                  <!-- Binary Yes/No Symptoms -->
+                  <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Check any of these additional symptoms:</label>
+                    <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                      {% for sym in ['Appetite_Loss', 'Vomiting', 'Diarrhea', 'Coughing', 'Labored_Breathing', 'Lameness', 'Skin_Lesions', 'Nasal_Discharge', 'Eye_Discharge'] %}
+                      <div class="flex items-center">
+                        <input type="checkbox" name="{{ sym }}" value="1"
+                          class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                        <label for="{{ sym }}" class="ml-2 text-sm text-gray-700">{{ sym.replace('_', ' ') }}</label>
+                      </div>
+                      {% endfor %}
+                    </div>
+                  </div>
+      
+                </div>
+
+                <div id="symptomError" class="hidden text-red-600 bg-red-100 border border-red-400 rounded p-3 mb-4">
+                  ❗ Please select at least two symptoms before checking.
+                </div>
+      
+                <!-- Submit -->
+                <div class="mt-8 flex justify-center">
+                  <button type="submit"
+                    class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                    Check Symptoms
+                  </button>
+                </div>
+              </form>
+              <!-- Symptom Form Ends -->
+      
+                {% if prediction %}
+                <div class="mt-8 p-4 rounded-md bg-green-100 border border-green-300 text-green-800 text-center">
+                    <p class="font-semibold text-lg">Predicted Disease:</p>
+                    <p class="mt-1 text-xl font-bold">{{ prediction }}</p>
+                </div>
+                {% endif %}
+
+
+
+                {% if explanation %}
+                <div class="mt-4 p-4 rounded-md border text-center
+                    {% if confidence_level == 'Very confident' %}
+                    bg-green-100 text-green-800 border-green-300
+                    {% elif confidence_level == 'Most likely' %}
+                    bg-yellow-100 text-yellow-800 border-yellow-300
+                    {% elif confidence_level == 'Uncertain' %}
+                    bg-red-100 text-red-800 border-red-300
+                    {% else %}
+                    bg-gray-100 text-gray-800 border-gray-300
+                    {% endif %}
+                ">
+                    <p class="text-md">{{ explanation }}</p>
+                </div>
+                {% endif %}
+
+                {% if disease_meta %}
+                <div class="mt-6 bg-white shadow-md rounded p-4 border border-gray-200">
+                  <h2 class="text-lg font-bold text-gray-800 mb-2">Disease Info: {{ prediction }}</h2>
+                  <p class="text-sm text-gray-700"><strong>🧪 Severity:</strong> {{ disease_meta.severity }}</p>
+                  <p class="text-sm text-gray-700"><strong>👩‍⚕️ Vet Recommendation:</strong> {{ disease_meta.recommendation }}</p>
+                  <p class="text-sm text-gray-700"><strong>📖 About:</strong> {{ disease_meta.description }}</p>
+                </div>
+                {% endif %}
+
+
+              <!-- Disclaimer Section -->
+              <div class="mt-12 bg-blue-50 p-4 rounded-md">
+                <div class="flex">
+                  <div class="flex-shrink-0">
+                    <svg class="h-5 w-5 text-blue-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"
+                      fill="currentColor" aria-hidden="true">
+                      <path fill-rule="evenodd"
+                        d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
+                        clip-rule="evenodd" />
+                    </svg>
+                  </div>
+                  <div class="ml-3">
+                    <h3 class="text-sm font-medium text-blue-800">Important disclaimer</h3>
+                    <div class="mt-2 text-sm text-blue-700">
+                      <p>
+                        This Pet Diagnostic Assistant tool is not a substitute for professional medical advice, diagnosis, or treatment.
+                        Always consult with a qualified healthcare provider for medical concerns.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <!-- End Disclaimer -->
+            </div>
+          </div>
+        </div>
+      </div>
+      
+    <!-- Footer -->
+    <footer class="bg-gray-800">
+        <div class="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
+            <div class="text-center text-white">
+                <p>&copy; 2025 PetPulse. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    {% include '_auth_popups.html' %}
+
+    <script> 
+      // Convert the string value into a boolean
+      var loggedIn = ("{{ 'true' if session.get('user') else 'false' }}" === "true");
+    </script>
+    <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+    <div id="loginPrompt" class="fixed top-6 left-1/2 transform -translate-x-1/2 bg-red-100 text-red-700 px-4 py-2 rounded-md shadow-lg text-sm hidden z-50">
+      ❗ Please log in to view your profile.
+    </div>
+    <script src="{{ url_for('static', filename='js/form.js') }}"></script>
+    
+</body>
+</html>
